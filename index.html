@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Sludge to electricity</title>
+<meta name="claude:search" content="A public page about a student project that wants to make electricity from dried textile sludge. Visitors turn a 3D model of a small steam machine, follow eight simple steps from sludge to electricity, look at each part, and step through how the machine will be built. Bright yellow page with coloured steps, in English and Arabic. Also: waste to energy, sludge to energy, how a steam engine makes electricity.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@160..700&display=swap">
+<style>
+/* One rule for the whole page: the background is the colour of the thing that moves. */
+:root{color-scheme:light dark;
+  --ink:#15191c;--yellow:#ffd21f;--blue:#1257a6;
+  --sludge:#6b4326;--fire:#ff7f27;--water:#8ecdf3;--steam:#e7edf0;--smoke:#a4adb3;--night:#171c20;
+  --bg:light-dark(#fff,#171c20);--fg:light-dark(#15191c,#f3f5f6);--soft:light-dark(#4a545b,#b7c0c6);--line:light-dark(#cfd6da,#3d464c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 18px/1.6 "Readex Pro","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;overflow-x:clip}
+html[lang=ar] body{line-height:1.85}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+html[lang=ar] :is(h1,h2,h3){letter-spacing:0;line-height:1.35}
+h2{font-size:clamp(32px,5vw,58px)}
+.wrap{width:min(1240px,100%);margin-inline:auto;padding-inline:var(--gap)}
+.band{padding-block:clamp(64px,10vw,128px)}
+a{color:inherit}button{font:inherit;color:inherit}img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+html[lang=en] body [lang=ar]:not(.lang),html[lang=ar] body [lang=en]:not(.lang){display:none!important}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;cursor:pointer}
+:root{--gap:clamp(18px,4vw,44px);--out:max(var(--gap),calc((100vw - 1440px)/2 + var(--gap)))}
+.stage{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.edge{margin-inline-end:calc(-1*var(--out));--to:right;--fade:50px}
+.edge>:is(canvas,.poster){--m:linear-gradient(to var(--to),#0000,#000 70px),linear-gradient(#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
+[dir=rtl] .edge{--to:left}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}.stage canvas:active{cursor:grabbing}
+.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+.live .poster{opacity:0}
+@media(max-width:860px){.edge{margin-inline:calc(-1*var(--gap))}.edge>:is(canvas,.poster){--m:linear-gradient(to top,#0000,#000 var(--fade)),linear-gradient(#000,#000)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+// Language and 3D support are settled before the first paint, so nothing jumps.
+{
+  const root = document.documentElement;
+  let lang = '';
+  try { lang = localStorage.getItem('sludge-lang') || ''; } catch {}
+  if (location.hash === '#ar' || location.hash === '#en') lang = location.hash.slice(1);
+  if (!lang) lang = (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+  root.lang = lang;
+  root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  let gl = false;
+  try { gl = !!document.createElement('canvas').getContext('webgl2') && 'DecompressionStream' in window; } catch {}
+  root.classList.toggle('gl', gl);
+}
+</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--yellow);color:var(--ink);overflow:hidden}
+.hero .wrap{width:min(1440px,100%)}
+nav{display:flex;align-items:center;gap:8px 28px;padding-block:18px;font-size:16px}
+nav b{font-weight:600;margin-inline-end:auto}
+nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.lang{min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:22px;background:none;font-weight:500;cursor:pointer}
+.lang:hover{background:var(--ink);color:var(--yellow)}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 24px;align-items:center;min-height:min(820px,calc(100svh - 80px));padding-bottom:24px}
+h1{font-size:clamp(40px,5.6vw,84px);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+html[lang=ar] h1{line-height:1.3;font-size:clamp(38px,5.2vw,76px)}
+.first .lead{margin-block:26px 30px;font-size:clamp(18px,1.6vw,22px);max-width:30em}
+.first .state{margin-top:22px;font-size:16px}
+.first .stage{height:min(82svh,820px);--fade:26px}
+.hint{position:absolute;inset-inline:0;bottom:-16px;text-align:center;font-size:15px;pointer-events:none}
+.hint .turn{display:none}.live .hint .turn{display:inline}.live .hint .load,html:not(.gl) .hint{display:none}
+@media(max-width:860px){nav a{display:none}.first{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:10px}.first .stage{height:min(100vw,62svh);margin-top:8px}.first .lead{margin-block:18px 20px}.first .state{margin-top:14px}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <nav>
+      <b><span lang="en">Sludge to electricity</span><span lang="ar">من الحمأة إلى الكهرباء</span></b>
+      <a href="#how"><span lang="en">How it works</span><span lang="ar">كيف تعمل</span></a>
+      <a href="#look"><span lang="en">Look closer</span><span lang="ar">نظرة أقرب</span></a>
+      <a href="#next"><span lang="en">What comes next</span><span lang="ar">الخطوات القادمة</span></a>
+      <a href="#team"><span lang="en">Team</span><span lang="ar">الفريق</span></a>
+      <button class="lang" id="lang" type="button" lang="ar">العربية</button>
+    </nav>
+    <div class="first">
+      <div>
+        <h1><span lang="en">Can waste mud make electricity?</span><span lang="ar">هل نستطيع أن نصنع الكهرباء من طين المصانع؟</span></h1>
+        <p class="lead"><span lang="en">Textile factories clean their dirty water, and a wet mud called sludge is left over. We designed a small machine that burns dried sludge and turns the heat into electricity.</span><span lang="ar">تنظّف مصانع النسيج مياهها الملوّثة، ويتبقّى منها طين رطب اسمه الحمأة. صمّمنا آلة صغيرة تحرق الحمأة المجففة وتحوّل حرارتها إلى كهرباء.</span></p>
+        <a class="go" href="#how"><span lang="en">See how it works</span><span lang="ar">شاهد كيف تعمل</span></a>
+        <p class="state"><span lang="en">A student project in Bahrain. Designed, not built yet.</span><span lang="ar">مشروع طلابي في البحرين. اكتمل التصميم ولم تُبنَ الآلة بعد.</span></p>
+      </div>
+      <div class="stage edge" id="hero-stage" role="img" tabindex="0" data-en="3D model of the machine: a trolley with a furnace, a boiler, a chimney, a small steam engine and a control box" data-ar="نموذج ثلاثي الأبعاد للآلة: عربة عليها فرن وغلاية ومدخنة ومحرك بخاري صغير وصندوق تحكم">
+        <img class="poster" src="img/hero.webp" width="1300" height="1180" alt="" fetchpriority="high">
+        <canvas></canvas>
+        <p class="hint"><span class="load"><span lang="en">Loading the 3D model <span class="pct"></span></span><span lang="ar">جارٍ تحميل النموذج ثلاثي الأبعاد <span class="pct"></span></span></span><span class="turn"><span lang="en">Drag to turn it</span><span lang="ar">اسحب لتدوير الآلة</span></span></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sludge" viewBox="0 0 100 100"><path fill="#6b4326" d="M5 86c0-14 8-21 18-22 1-15 13-21 24-17 8-13 27-10 30 5 12 0 17 9 15 18 5 3 6 10 4 16z"/><path fill="#8b5e3a" d="M23 64c1-15 13-21 24-17-9 4-11 12-10 20-5-3-10-4-14-3z"/><g fill="#4b2d17"><circle cx="38" cy="75" r="4"/><circle cx="60" cy="64" r="5"/><circle cx="75" cy="77" r="4"/><circle cx="21" cy="78" r="3"/></g></symbol>
+  <symbol id="i-pit" viewBox="0 0 100 100"><path fill="#a4adb3" d="M0 54h16l9 32h50l9-32h16v46H0z"/><path fill="#6b4326" d="M22 72c10-9 18-10 28-10s18 1 28 10l-3 14H25z"/><path fill="none" stroke="#d23c1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M50 8v38M36 34l14 14 14-14"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 100 100"><path fill="#ff7f27" d="M51 5c5 19 27 28 27 52a28 31 0 0 1-56 1c0-13 9-18 11-30 6 4 9 9 10 14 6-10 10-22 8-37z"/><path fill="#ffd21f" d="M52 48c3 10 13 13 13 25a15 15 0 0 1-30 0c0-9 6-12 8-19 3 2 5 5 5 7 3-4 4-8 4-13z"/></symbol>
+  <symbol id="i-steam" viewBox="0 0 100 100"><path fill="none" stroke="#5fb2e4" stroke-width="8" stroke-linecap="round" d="M32 42c-9-9 8-14 0-26M50 38c-9-9 8-16 0-30M68 42c-9-9 8-14 0-26"/><rect x="22" y="58" width="56" height="34" rx="6" fill="#7c8891"/><rect x="16" y="51" width="68" height="9" rx="4.5" fill="#4a545b"/><rect x="8" y="66" width="16" height="7" rx="3.5" fill="#4a545b"/><rect x="76" y="66" width="16" height="7" rx="3.5" fill="#4a545b"/></symbol>
+  <symbol id="i-light" viewBox="0 0 100 100"><path fill="#ffd21f" d="M50 14a27 27 0 0 0-15 49c4 3 5 6 5 10h20c0-4 1-7 5-10a27 27 0 0 0-15-49z"/><path fill="none" stroke="#a87b00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M42 46l5-8 6 9 5-8M50 60v12"/><rect x="39" y="76" width="22" height="7" rx="3.5" fill="#7c8891"/><rect x="42" y="86" width="16" height="7" rx="3.5" fill="#4a545b"/><path stroke="#f0b400" stroke-width="6" stroke-linecap="round" d="M50 3v0M15 18l3 3M85 18l-3 3M8 44h4M92 44h-4"/></symbol>
+  <symbol id="i-ash" viewBox="0 0 100 100"><path fill="#a4adb3" d="M8 88c9-26 24-38 42-38s33 12 42 38z"/><g fill="#7c8891"><circle cx="40" cy="74" r="4"/><circle cx="58" cy="66" r="4"/><circle cx="66" cy="80" r="3"/><circle cx="27" cy="82" r="3"/></g></symbol>
+  <symbol id="i-to" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M5 20h29M23 8l12 12-12 12"/></symbol>
+</svg>
+
+<style>
+.idea h2{margin-bottom:clamp(30px,5vw,60px)}
+.way{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:18px 40px;align-items:center;padding-block:clamp(26px,3.5vw,44px);border-top:2px solid var(--line)}
+.way h3{font-size:clamp(24px,2.6vw,34px)}.way p{color:var(--soft);margin-top:10px}
+.chain{display:flex;align-items:flex-start;justify-content:flex-start;gap:clamp(4px,1.2vw,16px)}
+.chain li{flex:0 1 120px;text-align:center;font-size:clamp(14px,1.3vw,17px);font-weight:500}
+.chain li svg{width:100%;aspect-ratio:1;display:block;margin-bottom:8px}
+.chain .to{flex:0 1 36px;align-self:center;padding-bottom:34px;color:var(--soft)}.chain .to svg{margin:0}
+[dir=rtl] .chain .to svg{transform:scaleX(-1)}
+@media(max-width:700px){.way{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="idea band" id="idea">
+  <div class="wrap">
+    <h2><span lang="en">What happens to the sludge?</span><span lang="ar">ماذا يحدث للحمأة؟</span></h2>
+    <div class="way">
+      <div>
+        <h3><span lang="en">Today</span><span lang="ar">اليوم</span></h3>
+        <p><span lang="en">Sludge like this usually ends up in a landfill, and its heat is wasted.</span><span lang="ar">تنتهي الحمأة عادةً في مكبّ النفايات وتضيع حرارتها.</span></p>
+      </div>
+      <ul class="chain">
+        <li><svg aria-hidden="true"><use href="#i-sludge"/></svg><span lang="en">Sludge</span><span lang="ar">حمأة</span></li>
+        <li class="to" aria-hidden="true"><svg><use href="#i-to"/></svg></li>
+        <li><svg aria-hidden="true"><use href="#i-pit"/></svg><span lang="en">Landfill</span><span lang="ar">مكبّ نفايات</span></li>
+      </ul>
+    </div>
+    <div class="way">
+      <div>
+        <h3><span lang="en">Our idea</span><span lang="ar">فكرتنا</span></h3>
+        <p><span lang="en">Dry it, burn it and use the heat. At the end some ash is left, less than half of the dried sludge.</span><span lang="ar">نجففها ونحرقها ونستفيد من حرارتها. يبقى في النهاية رماد، وهو أقل من نصف الحمأة المجففة.</span></p>
+      </div>
+      <ul class="chain">
+        <li><svg aria-hidden="true"><use href="#i-sludge"/></svg><span lang="en">Sludge</span><span lang="ar">حمأة</span></li>
+        <li class="to" aria-hidden="true"><svg><use href="#i-to"/></svg></li>
+        <li><svg aria-hidden="true"><use href="#i-fire"/></svg><span lang="en">Fire</span><span lang="ar">نار</span></li>
+        <li class="to" aria-hidden="true"><svg><use href="#i-to"/></svg></li>
+        <li><svg aria-hidden="true"><use href="#i-steam"/></svg><span lang="en">Steam</span><span lang="ar">بخار</span></li>
+        <li class="to" aria-hidden="true"><svg><use href="#i-to"/></svg></li>
+        <li><svg aria-hidden="true"><use href="#i-light"/></svg><span lang="en">Electricity</span><span lang="ar">كهرباء</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{--c:var(--sludge);--t:#fff;background:var(--c);color:var(--t);transition:background-color .7s,color .5s}
+.how[data-step="2"],.step[data-n="2"]{--c:var(--fire);--t:var(--ink)}
+.how[data-step="3"],.how[data-step="6"],.step:is([data-n="3"],[data-n="6"]){--c:var(--water);--t:var(--ink)}
+.how[data-step="4"],.step[data-n="4"]{--c:var(--steam);--t:var(--ink)}
+.how[data-step="5"],.step[data-n="5"]{--c:var(--yellow);--t:var(--ink)}
+.how[data-step="7"],.step[data-n="7"]{--c:var(--smoke);--t:var(--ink)}
+.how[data-step="8"],.step[data-n="8"]{--c:var(--night);--t:#fff}
+.how .wrap{width:min(1440px,100%)}
+.how .stage{display:none}
+.how h2{padding-top:clamp(64px,10vw,120px)}
+.step{padding-block:48px}
+.step h3{font-size:clamp(28px,3.6vw,50px);margin-block:18px 14px}
+.step p{font-size:clamp(18px,1.55vw,22px);max-width:26em}
+.num{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--t);color:var(--c);font-weight:600;font-size:20px;line-height:1;transition:background-color .5s,color .7s}
+.still{width:min(100%,620px);margin-top:26px}
+.gl .still{display:none}
+html:not(.gl) .step{background:var(--c);color:var(--t);margin-inline:calc(50% - 50vw);padding-inline:var(--out)}
+.gl .how .stage{display:block;position:sticky;top:0;height:100svh;--fade:1px}
+.gl .how .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 24px}
+.gl .how .side{grid-column:2;grid-row:1}
+.gl .steps{grid-column:1;grid-row:1;padding-bottom:12svh}
+.gl .step{min-height:92svh;display:flex;flex-direction:column;justify-content:center}
+.gl .step:first-child{min-height:74svh}
+@media(max-width:860px){
+  .gl .how .cols{display:block}
+  .gl .how .side{display:contents}
+  .gl .how .stage{height:54svh;--fade:44px;background:var(--c);z-index:1;transition:background-color .7s}
+  .gl .step,.gl .step:first-child{min-height:66svh;justify-content:flex-start;padding-block:26px 40px}
+  .gl .steps{padding-bottom:4svh}
+  .step h3{margin-block:12px 8px}
+}
+</style>
+<section class="how" id="how" data-step="1">
+  <div class="wrap">
+    <h2><span lang="en">How it works</span><span lang="ar">كيف تعمل</span></h2>
+    <div class="cols">
+      <div class="side"><div class="stage edge" id="how-stage" aria-hidden="true"><img class="poster" src="img/step1.webp" width="1100" height="800" alt=""><canvas></canvas></div></div>
+      <ol class="steps">
+        <li class="step" data-n="1"><span class="num">1</span>
+          <h3><span lang="en">The sludge goes in</span><span lang="ar">الحمأة تدخل</span></h3>
+          <p><span lang="en">Dried sludge sits in the metal funnel. A slow screw pushes it into the furnace, a little at a time.</span><span lang="ar">توضع الحمأة المجففة في قمع معدني، ويدفعها لولب بطيء إلى الفرن قليلًا قليلًا.</span></p>
+          <img class="still" src="img/step1.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="2"><span class="num">2</span>
+          <h3><span lang="en">It burns</span><span lang="ar">تحترق</span></h3>
+          <p><span lang="en">A fan blows air in from below, so the fire burns hot. Thick walls keep the heat inside.</span><span lang="ar">تنفخ مروحة الهواء من الأسفل فتشتد النار، وتحفظ الجدران السميكة الحرارة في الداخل.</span></p>
+          <img class="still" src="img/step2.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="3"><span class="num">3</span>
+          <h3><span lang="en">The water boils</span><span lang="ar">الماء يغلي</span></h3>
+          <p><span lang="en">A pressure cooker with water in it sits on top of the fire. The water boils and turns into steam.</span><span lang="ar">فوق النار قدر ضغط فيه ماء. يغلي الماء ويتحوّل إلى بخار.</span></p>
+          <img class="still" src="img/step3.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="4"><span class="num">4</span>
+          <h3><span lang="en">The steam pushes</span><span lang="ar">البخار يدفع</span></h3>
+          <p><span lang="en">Steam needs far more space than water. It rushes through a thin pipe and pushes a small engine.</span><span lang="ar">يحتاج البخار إلى مساحة أكبر بكثير من الماء، فيندفع في أنبوب رفيع ويحرّك محركًا صغيرًا.</span></p>
+          <img class="still" src="img/step4.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="5"><span class="num">5</span>
+          <h3><span lang="en">The engine makes electricity</span><span lang="ar">المحرك يصنع الكهرباء</span></h3>
+          <p><span lang="en">The engine turns a wheel. The wheel turns a generator, like the dynamo on a bicycle, and a light comes on.</span><span lang="ar">يدير المحرك عجلة، وتدير العجلة مولّدًا يشبه دينامو الدراجة، فيضيء المصباح.</span></p>
+          <img class="still" src="img/step5.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="6"><span class="num">6</span>
+          <h3><span lang="en">The steam becomes water again</span><span lang="ar">البخار يعود ماءً</span></h3>
+          <p><span lang="en">The used steam runs through a copper pipe in a bowl of cold water. It cools down and drips into a jug.</span><span lang="ar">يمرّ البخار المستعمل في أنبوب نحاسي داخل وعاء ماء بارد، فيبرد ويقطر في إبريق.</span></p>
+          <img class="still" src="img/step6.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="7"><span class="num">7</span>
+          <h3><span lang="en">Smoke goes up, ash stays down</span><span lang="ar">الدخان يصعد والرماد يبقى</span></h3>
+          <p><span lang="en">The chimney carries the smoke up above our heads. The ash falls into a drawer, and we empty it when it is cold.</span><span lang="ar">تحمل المدخنة الدخان إلى أعلى من رؤوسنا، ويسقط الرماد في درج نفرغه بعد أن يبرد.</span></p>
+          <img class="still" src="img/step7.webp" width="1100" height="800" loading="lazy" alt=""></li>
+        <li class="step" data-n="8"><span class="num">8</span>
+          <h3><span lang="en">A small computer keeps watch</span><span lang="ar">حاسوب صغير يراقب</span></h3>
+          <p><span lang="en">It checks the heat and the pressure every second. If something is wrong, it stops the motors. So does the red button.</span><span lang="ar">يفحص الحرارة والضغط كل ثانية، وإذا حدث خلل أوقف المحركات. والزر الأحمر يوقفها أيضًا.</span></p>
+          <img class="still" src="img/step8.webp" width="1100" height="800" loading="lazy" alt=""></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.look{background:var(--yellow);color:var(--ink)}
+.look .wrap{width:min(1440px,100%)}
+.look .cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 40px;margin-top:30px}
+.look .side{grid-column:2;grid-row:1}.look .list{grid-column:1;grid-row:1}
+.look .intro{max-width:34em;margin-top:16px}
+.look .stage{height:min(80svh,780px);position:sticky;top:10svh}
+.look li{border-top:2px solid rgb(21 25 28/.22)}.look li:last-child{border-bottom:2px solid rgb(21 25 28/.22)}
+.look li button{display:block;width:100%;min-height:50px;padding:10px 0;border:0;background:none;text-align:start;font-size:19px;font-weight:500;cursor:pointer}
+.look li button:hover{text-decoration:underline;text-underline-offset:5px}
+.look li button[aria-expanded=true]{font-weight:700;font-size:22px;text-decoration:none}
+.look li p{padding-bottom:18px;max-width:30em}
+.look .size{margin-top:22px}.look .size[aria-pressed=true]{background:#fff;color:var(--ink)}
+html:not(.gl) .look .stage{position:relative;top:0}html:not(.gl) :is(.size,.if3d){display:none}
+@media(max-width:860px){.look .cols{display:block}.look .stage{height:50svh;top:0;background:var(--yellow);z-index:1}.look .size{position:relative}}
+</style>
+<section class="look band" id="look">
+  <div class="wrap">
+    <h2><span lang="en">Look closer</span><span lang="ar">نظرة أقرب</span></h2>
+    <p class="intro"><span lang="en">Pick a part to see what it does. <span class="if3d">You can also tap it on the machine, and drag to turn it.</span></span><span lang="ar">اختر جزءًا لتعرف وظيفته. <span class="if3d">يمكنك أيضًا الضغط عليه في الآلة، والسحب لتدويرها.</span></span></p>
+    <div class="cols">
+      <div class="side"><div class="stage edge" id="look-stage" role="img" tabindex="0" data-en="3D model of the machine" data-ar="نموذج ثلاثي الأبعاد للآلة"><img class="poster" src="img/hero.webp" width="1300" height="1180" loading="lazy" alt=""><canvas></canvas></div></div>
+      <div class="list">
+        <ul id="parts">
+          <li><button type="button" data-part="all" aria-expanded="true"><span lang="en">The whole machine</span><span lang="ar">الآلة كاملة</span></button>
+            <p><span lang="en">Everything stands on a trolley, so we can roll it outdoors. It is about 1.9 m long and 1.9 m high.</span><span lang="ar">كل شيء مثبّت على عربة لنتمكن من إخراجها إلى الهواء الطلق. طولها نحو 1.9 متر وارتفاعها نحو 1.9 متر.</span></p></li>
+          <li><button type="button" data-part="feeder" aria-expanded="false"><span lang="en">Funnel and screw</span><span lang="ar">القمع واللولب</span></button>
+            <p><span lang="en">The funnel holds the dried sludge. The screw under it pushes the sludge into the fire.</span><span lang="ar">يحمل القمع الحمأة المجففة، ويدفعها اللولب الذي تحته إلى النار.</span></p></li>
+          <li><button type="button" data-part="furnace" aria-expanded="false"><span lang="en">Furnace</span><span lang="ar">الفرن</span></button>
+            <p><span lang="en">A steel box with a heat-proof lining. The sludge burns in here.</span><span lang="ar">صندوق فولاذي مبطّن بمادة تتحمل الحرارة، وفيه تحترق الحمأة.</span></p></li>
+          <li><button type="button" data-part="boiler" aria-expanded="false"><span lang="en">Boiler</span><span lang="ar">الغلاية</span></button>
+            <p><span lang="en">A strong pressure cooker. The fire heats the water in it until it turns into steam.</span><span lang="ar">قدر ضغط متين. تسخّن النار الماء الذي فيه حتى يصير بخارًا.</span></p></li>
+          <li><button type="button" data-part="engine" aria-expanded="false"><span lang="en">Engine and generator</span><span lang="ar">المحرك والمولّد</span></button>
+            <p><span lang="en">Steam moves a piston, the piston turns the red wheel, and the wheel turns a small generator.</span><span lang="ar">يحرّك البخار مكبسًا، فيدير المكبس العجلة الحمراء، وتدير العجلة مولّدًا صغيرًا.</span></p></li>
+          <li><button type="button" data-part="water" aria-expanded="false"><span lang="en">Cold water bowl</span><span lang="ar">وعاء الماء البارد</span></button>
+            <p><span lang="en">It cools the used steam until it is water again. The blue tank beside it keeps clean water for the boiler.</span><span lang="ar">يبرّد البخار المستعمل حتى يعود ماءً، والخزان الأزرق بجانبه يحفظ الماء النظيف للغلاية.</span></p></li>
+          <li><button type="button" data-part="chimney" aria-expanded="false"><span lang="en">Chimney</span><span lang="ar">المدخنة</span></button>
+            <p><span lang="en">It takes the smoke up and away from people. Two sensors check the smoke on the way.</span><span lang="ar">ترفع الدخان بعيدًا عن الناس، ويفحصه حسّاسان في الطريق.</span></p></li>
+          <li><button type="button" data-part="teg" aria-expanded="false"><span lang="en">Heat tiles</span><span lang="ar">بلاطات الحرارة</span></button>
+            <p><span lang="en">Four small tiles on the hot wall. They turn heat straight into a little electricity.</span><span lang="ar">أربع بلاطات صغيرة على الجدار الساخن تحوّل الحرارة مباشرة إلى قليل من الكهرباء.</span></p></li>
+          <li><button type="button" data-part="control" aria-expanded="false"><span lang="en">Control box</span><span lang="ar">صندوق التحكم</span></button>
+            <p><span lang="en">The small computer is in here. The red button in front of it stops the motors.</span><span lang="ar">الحاسوب الصغير موجود هنا، والزر الأحمر أمامه يوقف المحركات.</span></p></li>
+          <li><button type="button" data-part="safety" aria-expanded="false"><span lang="en">Safety gear</span><span lang="ar">معدّات السلامة</span></button>
+            <p><span lang="en">A fire extinguisher, gloves, goggles, masks and a steel bin for hot ash.</span><span lang="ar">مطفأة حريق وقفازات ونظارات وكمامات ووعاء فولاذي للرماد الساخن.</span></p></li>
+        </ul>
+        <button class="go size" id="size" type="button" aria-pressed="false"><span lang="en">Show a person next to it</span><span lang="ar">أظهر شخصًا بجانبها</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.safe .intro{max-width:36em;margin-block:18px clamp(30px,4vw,52px);color:var(--soft)}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(24px,4vw,56px)}
+.pic{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#dfe6ea}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic b{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;border:3px solid #fff;font-weight:600;font-size:17px;line-height:1}
+.pics ol{display:grid;gap:14px;margin-top:22px}
+.pics li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;align-items:start}
+.pics li b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:600;font-size:16px;line-height:1}
+.safe .rule{margin-top:clamp(34px,5vw,60px);font-size:clamp(20px,2.1vw,28px);line-height:1.45;max-width:36em;font-weight:500}
+html[lang=ar] .safe .rule{line-height:1.75}
+@media(max-width:700px){.pics{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="safe band" id="safety">
+  <div class="wrap">
+    <h2><span lang="en">How we lower the risk</span><span lang="ar">كيف نقلّل الخطر</span></h2>
+    <p class="intro"><span lang="en">Fire, steam and smoke can hurt people. These parts are meant to stop that from happening.</span><span lang="ar">النار والبخار والدخان قد تؤذي الناس، وهذه الأجزاء وُضعت لمنع ذلك.</span></p>
+    <div class="pics">
+      <div>
+        <div class="pic" dir="ltr"><img src="img/lid.webp" width="1200" height="900" loading="lazy" alt=""><b style="left:47.9%;top:47.4%">1</b><b style="left:22.8%;top:53.4%">2</b><b style="left:58.3%;top:24.8%">3</b></div>
+        <ol>
+          <li><b>1</b><p><span lang="en">This valve opens by itself when the pressure gets too high.</span><span lang="ar">ينفتح هذا الصمّام من نفسه عندما يرتفع الضغط أكثر من اللازم.</span></p></li>
+          <li><b>2</b><p><span lang="en">This bolt keeps the lid shut until we have let the steam out.</span><span lang="ar">يُبقي هذا البرغي الغطاء مغلقًا حتى نُخرج البخار.</span></p></li>
+          <li><b>3</b><p><span lang="en">The dial shows the pressure, even without electricity.</span><span lang="ar">يبيّن هذا المقياس الضغط حتى عند انقطاع الكهرباء.</span></p></li>
+        </ol>
+      </div>
+      <div>
+        <div class="pic" dir="ltr"><img src="img/controls.webp" width="1200" height="900" loading="lazy" alt=""><b style="left:52.3%;top:81.7%">4</b><b style="left:28.2%;top:49.4%">5</b><b style="left:53.1%;top:25.2%">6</b></div>
+        <ol>
+          <li><b>4</b><p><span lang="en">The red button stops the motors, even if the computer fails.</span><span lang="ar">يوقف الزر الأحمر المحركات حتى لو تعطّل الحاسوب.</span></p></li>
+          <li><b>5</b><p><span lang="en">The alarm warns us about carbon monoxide, a poisonous gas that nobody can smell.</span><span lang="ar">ينبّهنا هذا الجهاز إلى أول أكسيد الكربون، وهو غاز سام لا رائحة له.</span></p></li>
+          <li><b>6</b><p><span lang="en">The wall-socket power has its own closed box, high above the water.</span><span lang="ar">لكهرباء المقبس صندوق مغلق خاص بها، مرتفع عن الماء.</span></p></li>
+        </ol>
+      </div>
+    </div>
+    <p class="rule"><span lang="en">We will only run it outdoors, with two trained people, and visitors stay two metres back. Before that, a qualified person has to check the design.</span><span lang="ar">لن نشغّلها إلا في الهواء الطلق وبوجود شخصين مدرَّبين، ويبقى الزوار على بُعد مترين. وقبل ذلك يجب أن يفحص التصميم شخص مؤهل.</span></p>
+  </div>
+</section>
+
+<style>
+.next{background:var(--steam);color:var(--ink)}
+.next .plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 26px;margin-block:clamp(30px,5vw,56px) clamp(40px,6vw,80px)}
+.next .plan li{border-top:6px solid var(--ink);padding-top:18px}
+.next .plan li.done{border-color:var(--blue)}
+.next .plan small{display:block;font-size:15px;font-weight:500;min-height:1.6em;color:#4a545b}.next .plan .done small{color:var(--blue)}
+.next .plan h3{font-size:22px;line-height:1.2;margin-block:4px 10px}.next .plan p{font-size:16px}
+html[lang=ar] .next .plan h3{line-height:1.45}
+.build{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 40px;align-items:center;background:var(--night);color:#fff;border-radius:28px;padding:clamp(20px,3.4vw,48px)}
+.build h3{font-size:clamp(26px,3vw,42px)}
+.build .stage{height:min(70svh,620px)}
+.build .say{min-height:9.5em;margin-top:22px}.build .say h4{margin:0 0 6px;font-size:24px;font-weight:600;line-height:1.25}
+.build .count{font-size:15px;font-weight:500;color:#b7c0c6}
+.build .keys{display:flex;gap:12px;margin-top:18px}
+.build .go{background:var(--yellow);color:var(--ink)}.build .go.back{background:none;border:2px solid #fff;color:#fff}.build :focus-visible{outline-color:var(--yellow)}
+.build .go:disabled{opacity:.35;cursor:default}
+.build .bar{display:flex;gap:4px;margin-top:22px}.build .bar i{flex:1;height:8px;border-radius:4px;background:#414a51;transition:background-color .3s}.build .bar i.on{background:var(--yellow)}
+@media(max-width:1000px){.next .plan{grid-template-columns:minmax(0,1fr);gap:26px}.next .plan small{min-height:0}}
+@media(max-width:860px){.build{display:flex;flex-direction:column;align-items:stretch;margin-inline:calc(-.5*var(--gap))}.build .stage{height:44svh;order:1}.build .panel{order:2}.build .say{min-height:8.5em}}
+</style>
+<section class="next band" id="next">
+  <div class="wrap">
+    <h2><span lang="en">What comes next</span><span lang="ar">الخطوات القادمة</span></h2>
+    <ol class="plan">
+      <li class="done"><small><span lang="en">Done</span><span lang="ar">اكتمل</span></small><h3><span lang="en">Draw it</span><span lang="ar">الرسم</span></h3><p><span lang="en">The whole machine is drawn on the computer, down to the bolts.</span><span lang="ar">رسمنا الآلة كلها على الحاسوب، حتى البراغي.</span></p></li>
+      <li><small><span lang="en">Next</span><span lang="ar">التالي</span></small><h3><span lang="en">Check it</span><span lang="ar">الفحص</span></h3><p><span lang="en">A qualified person checks the design, and we fix what they find.</span><span lang="ar">يفحص التصميمَ شخص مؤهل، ونصلح ما يجده.</span></p></li>
+      <li><small><span lang="en">Then</span><span lang="ar">ثم</span></small><h3><span lang="en">Build it</span><span lang="ar">البناء</span></h3><p><span lang="en">We buy the parts and put them together in ten steps.</span><span lang="ar">نشتري القطع ونركّبها في عشر خطوات.</span></p></li>
+      <li><small><span lang="en">Then</span><span lang="ar">ثم</span></small><h3><span lang="en">Test it</span><span lang="ar">الاختبار</span></h3><p><span lang="en">First with cold water and no fire, then with a gas flame.</span><span lang="ar">أولًا بماء بارد ومن دون نار، ثم بلهب الغاز.</span></p></li>
+      <li><small><span lang="en">Last</span><span lang="ar">أخيرًا</span></small><h3><span lang="en">Burn sludge</span><span lang="ar">حرق الحمأة</span></h3><p><span lang="en">We measure how much sludge goes in and how much electricity comes out.</span><span lang="ar">نقيس كمية الحمأة الداخلة وكمية الكهرباء الناتجة.</span></p></li>
+    </ol>
+    <div class="build">
+      <div class="panel">
+        <h3><span lang="en">See how it goes together</span><span lang="ar">شاهد كيف تُركَّب الآلة</span></h3>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <div class="say" id="say" aria-live="polite">
+          <div data-b="1"><p class="count"><span lang="en">Step 1 of 10</span><span lang="ar">الخطوة 1 من 10</span></p><h4><span lang="en">Trolley</span><span lang="ar">العربة</span></h4><p><span lang="en">A strong table on wheels. Everything else stands on it.</span><span lang="ar">طاولة قوية على عجلات يُركَّب عليها كل شيء آخر.</span></p></div>
+          <div data-b="2" hidden><p class="count"><span lang="en">Step 2 of 10</span><span lang="ar">الخطوة 2 من 10</span></p><h4><span lang="en">Furnace</span><span lang="ar">الفرن</span></h4><p><span lang="en">The steel box for the fire, with its heat-proof lining.</span><span lang="ar">الصندوق الفولاذي للنار مع بطانته التي تتحمل الحرارة.</span></p></div>
+          <div data-b="3" hidden><p class="count"><span lang="en">Step 3 of 10</span><span lang="ar">الخطوة 3 من 10</span></p><h4><span lang="en">Chimney</span><span lang="ar">المدخنة</span></h4><p><span lang="en">The pipe for the smoke, and a post that holds the sensors.</span><span lang="ar">أنبوب الدخان وعمود يحمل الحسّاسات.</span></p></div>
+          <div data-b="4" hidden><p class="count"><span lang="en">Step 4 of 10</span><span lang="ar">الخطوة 4 من 10</span></p><h4><span lang="en">Funnel and screw</span><span lang="ar">القمع واللولب</span></h4><p><span lang="en">They stand on a scale, so we know how much sludge has burned.</span><span lang="ar">مثبّتان على ميزان لنعرف كمية الحمأة التي احترقت.</span></p></div>
+          <div data-b="5" hidden><p class="count"><span lang="en">Step 5 of 10</span><span lang="ar">الخطوة 5 من 10</span></p><h4><span lang="en">Heat guards</span><span lang="ar">واقيات الحرارة</span></h4><p><span lang="en">Metal sheets that keep hands off the hot walls. The heat tiles go on too.</span><span lang="ar">صفائح معدنية تُبعد الأيدي عن الجدران الساخنة، ومعها بلاطات الحرارة.</span></p></div>
+          <div data-b="6" hidden><p class="count"><span lang="en">Step 6 of 10</span><span lang="ar">الخطوة 6 من 10</span></p><h4><span lang="en">Boiler</span><span lang="ar">الغلاية</span></h4><p><span lang="en">It has to pass its cold-water test before it goes on the furnace.</span><span lang="ar">يجب أن تنجح في اختبار الماء البارد قبل وضعها على الفرن.</span></p></div>
+          <div data-b="7" hidden><p class="count"><span lang="en">Step 7 of 10</span><span lang="ar">الخطوة 7 من 10</span></p><h4><span lang="en">Engine</span><span lang="ar">المحرك</span></h4><p><span lang="en">The steam engine and its generator, under a clear cover.</span><span lang="ar">المحرك البخاري ومولّده تحت غطاء شفاف.</span></p></div>
+          <div data-b="8" hidden><p class="count"><span lang="en">Step 8 of 10</span><span lang="ar">الخطوة 8 من 10</span></p><h4><span lang="en">Water</span><span lang="ar">الماء</span></h4><p><span lang="en">The bowl, the jug, the tank and a small pump.</span><span lang="ar">الوعاء والإبريق والخزان ومضخة صغيرة.</span></p></div>
+          <div data-b="9" hidden><p class="count"><span lang="en">Step 9 of 10</span><span lang="ar">الخطوة 9 من 10</span></p><h4><span lang="en">Control box</span><span lang="ar">صندوق التحكم</span></h4><p><span lang="en">The small computer, the red button, the gas alarm and a steel heat shield.</span><span lang="ar">الحاسوب الصغير والزر الأحمر وجهاز إنذار الغاز ودرع فولاذي من الحرارة.</span></p></div>
+          <div data-b="10" hidden><p class="count"><span lang="en">Step 10 of 10</span><span lang="ar">الخطوة 10 من 10</span></p><h4><span lang="en">Safety gear</span><span lang="ar">معدّات السلامة</span></h4><p><span lang="en">Extinguisher, gloves, masks and the ash bin. After this step the first tests can start.</span><span lang="ar">المطفأة والقفازات والكمامات ووعاء الرماد. بعد هذه الخطوة تبدأ الاختبارات الأولى.</span></p></div>
+        </div>
+        <div class="keys"><button class="go back" id="back" type="button" disabled><span lang="en">Back</span><span lang="ar">السابق</span></button><button class="go" id="forward" type="button"><span lang="en">Next part</span><span lang="ar">القطعة التالية</span></button></div>
+      </div>
+      <div class="stage" id="build-stage" role="img" tabindex="0" data-en="The machine being built, one group of parts at a time" data-ar="تركيب الآلة مجموعة بعد مجموعة"><img class="poster" id="build-img" src="img/build1.webp" width="1000" height="860" loading="lazy" alt=""><canvas></canvas></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.team{background:var(--blue);color:#fff}
+.team .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin-block:clamp(34px,5vw,64px)}
+.team h3{font-size:clamp(26px,2.4vw,34px);margin-bottom:10px}
+.team .org{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(24px,4vw,56px);border-top:2px solid rgb(255 255 255/.35);padding-top:28px;max-width:860px}
+.team .org b{display:block;font-size:22px;font-weight:600}
+@media(max-width:760px){.team .who,.team .org{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="team band" id="team">
+  <div class="wrap">
+    <h2><span lang="en">Who we are</span><span lang="ar">من نحن</span></h2>
+    <ul class="who">
+      <li><h3><bdi>Ahmed Jassim</bdi></h3><p><span lang="en">Leads the team, plans the whole machine and makes sure all the parts fit together.</span><span lang="ar">يقود الفريق ويخطط للآلة كلها ويتأكد من أن جميع أجزائها متوافقة.</span></p></li>
+      <li><h3><bdi>Abdulla Alabad</bdi></h3><p><span lang="en">Works on the hot side: the fire, the boiler, the engine and the water.</span><span lang="ar">يعمل على الجانب الساخن: النار والغلاية والمحرك والماء.</span></p></li>
+      <li><h3><bdi>Mohammed Hassan</bdi></h3><p><span lang="en">Works on the sensors, the small computer and safety.</span><span lang="ar">يعمل على الحسّاسات والحاسوب الصغير والسلامة.</span></p></li>
+    </ul>
+    <div class="org">
+      <p><span lang="en">Our final-year project at</span><span lang="ar">مشروع التخرج في</span> <b><span lang="en">Bahrain Polytechnic</span><span lang="ar">بوليتكنك البحرين</span></b></p>
+      <p><span lang="en">Sponsored by</span><span lang="ar">برعاية</span> <b><bdi>WestPoint Home Textile</bdi></b></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,4vw,52px) clamp(28px,5vw,72px);margin-top:clamp(30px,5vw,56px)}
+.faq dt{font-size:clamp(21px,2vw,27px);font-weight:600;line-height:1.25;margin-bottom:10px}html[lang=ar] .faq dt{line-height:1.5}
+.faq dd{color:var(--soft);max-width:32em}
+@media(max-width:700px){.faq dl{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:#fff;padding-block:44px;font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between}footer p{max-width:44em}footer a{display:inline-block;padding-block:10px;margin-block:-10px}
+:root[data-theme=dark] footer{background:#0e1113}
+</style>
+<section class="faq band" id="faq">
+  <div class="wrap">
+    <h2><span lang="en">Good to know</span><span lang="ar">معلومات مفيدة</span></h2>
+    <dl>
+      <div><dt><span lang="en">Is it built yet?</span><span lang="ar">هل بُنيت الآلة؟</span></dt><dd><span lang="en">No. It is fully drawn on the computer. We will build it after a qualified person has checked the design.</span><span lang="ar">لا، لكنها مرسومة بالكامل على الحاسوب. سنبنيها بعد أن يفحص التصميمَ شخص مؤهل.</span></dd></div>
+      <div><dt><span lang="en">How much electricity will it make?</span><span lang="ar">كم ستنتج من الكهرباء؟</span></dt><dd><span lang="en">Very little. We expect about 2 watts, enough for a few small LED lights. The machine is there to show if the idea works.</span><span lang="ar">القليل جدًا. نتوقع نحو 2 واط، وهذا يكفي لبضعة مصابيح LED صغيرة. هدف الآلة أن تبيّن إن كانت الفكرة تنجح.</span></dd></div>
+      <div><dt><span lang="en">Is the smoke harmful?</span><span lang="ar">هل الدخان ضار؟</span></dt><dd><span lang="en">It can be. That is why we will run it outdoors, for a short time and away from people, and measure the smoke. A real plant would need proper filters.</span><span lang="ar">قد يكون ضارًا، ولهذا سنشغّلها في الهواء الطلق لوقت قصير وبعيدًا عن الناس ونقيس الدخان. أما المحطة الحقيقية فتحتاج إلى مرشّحات مناسبة.</span></dd></div>
+      <div><dt><span lang="en">Can I build one at home?</span><span lang="ar">هل يمكنني بناء واحدة في المنزل؟</span></dt><dd><span lang="en">Please do not. A steam boiler can burst and smoke can poison people. This needs trained people and an expert check.</span><span lang="ar">من فضلك لا تفعل. قد تنفجر غلاية البخار وقد يسمّم الدخان الناس. هذا العمل يحتاج إلى أشخاص مدرَّبين وإلى فحص خبير.</span></dd></div>
+    </dl>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <p><span lang="en">This is a student design. It has not been built, and it must be checked by a qualified person before anyone builds or uses it.</span><span lang="ar">هذا تصميم طلابي لم يُنفَّذ بعد، ويجب أن يفحصه شخص مؤهل قبل بنائه أو استعماله.</span></p>
+    <p><a href="#top"><span lang="en">Back to the top</span><span lang="ar">العودة إلى الأعلى</span></a></p>
+  </div>
+</footer>
+
+<script>
+// Language switch, part list and building steps. These work without the 3D view.
+{
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const titles = { en: 'Sludge to electricity', ar: 'من الحمأة إلى الكهرباء' };
+
+  const show = lang => {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = titles[lang];
+    const b = $('lang');
+    b.lang = lang === 'ar' ? 'en' : 'ar';
+    b.textContent = lang === 'ar' ? 'English' : 'العربية';
+    for (const s of document.querySelectorAll('[data-en]')) s.setAttribute('aria-label', s.dataset[lang]);
+  };
+  show(root.lang);
+  $('lang').addEventListener('click', () => {
+    const lang = root.lang === 'ar' ? 'en' : 'ar';
+    show(lang);
+    try { localStorage.setItem('sludge-lang', lang); } catch {}
+  });
+  addEventListener('hashchange', () => { if (location.hash === '#ar' || location.hash === '#en') show(location.hash.slice(1)); });
+
+  const parts = [...$('parts').querySelectorAll('button')];
+  const pick = b => {
+    for (const x of parts) {
+      const on = x === b;
+      x.setAttribute('aria-expanded', on);
+      x.nextElementSibling.hidden = !on;
+    }
+    dispatchEvent(new CustomEvent('part', { detail: b.dataset.part }));
+  };
+  for (const b of parts) b.addEventListener('click', () => pick(b));
+  pick(parts[0]);
+
+  $('bar').innerHTML = '<i></i>'.repeat(10);
+  let n = 1;
+  const go = k => {
+    n = Math.max(1, Math.min(10, k));
+    for (const d of $('say').children) d.hidden = +d.dataset.b !== n;
+    [...$('bar').children].forEach((i, j) => i.classList.toggle('on', j < n));
+    $('back').disabled = n === 1;
+    $('forward').disabled = n === 10;
+    if (!root.classList.contains('gl')) $('build-img').src = `img/build${n}.webp`;
+    dispatchEvent(new CustomEvent('build', { detail: n }));
+  };
+  $('back').addEventListener('click', () => go(n - 1));
+  $('forward').addEventListener('click', () => go(n + 1));
+  go(1);
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
